@@ -24,44 +24,6 @@
     GENOME PARAMETER VALUES
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
-<<<<<<< HEAD
-params.ascat_alleles = getGenomeAttribute('ascat_alleles')
-params.ascat_genome = getGenomeAttribute('ascat_genome')
-params.ascat_loci = getGenomeAttribute('ascat_loci')
-params.ascat_loci_gc = getGenomeAttribute('ascat_loci_gc')
-params.ascat_loci_rt = getGenomeAttribute('ascat_loci_rt')
-params.bwa = getGenomeAttribute('bwa')
-params.bwamem2 = getGenomeAttribute('bwamem2')
-params.cf_chrom_len = getGenomeAttribute('cf_chrom_len')
-params.chr_dir = getGenomeAttribute('chr_dir')
-params.dbsnp = getGenomeAttribute('dbsnp')
-params.dbsnp_tbi = getGenomeAttribute('dbsnp_tbi')
-params.dbsnp_vqsr = getGenomeAttribute('dbsnp_vqsr')
-params.dict = getGenomeAttribute('dict')
-params.dragmap = getGenomeAttribute('dragmap')
-params.fasta = getGenomeAttribute('fasta')
-params.fasta_fai = getGenomeAttribute('fasta_fai')
-params.germline_resource = getGenomeAttribute('germline_resource')
-params.germline_resource_tbi = getGenomeAttribute('germline_resource_tbi')
-params.intervals = getGenomeAttribute('intervals')
-params.known_indels = getGenomeAttribute('known_indels')
-params.known_indels_tbi = getGenomeAttribute('known_indels_tbi')
-params.known_indels_vqsr = getGenomeAttribute('known_indels_vqsr')
-params.known_snps = getGenomeAttribute('known_snps')
-params.known_snps_tbi = getGenomeAttribute('known_snps_tbi')
-params.known_snps_vqsr = getGenomeAttribute('known_snps_vqsr')
-params.mappability = getGenomeAttribute('mappability')
-params.msisensor2_models = getGenomeAttribute('msisensor2_models')
-params.msisensorpro_scan = getGenomeAttribute('msisensorpro_scan')
-params.ngscheckmate_bed = getGenomeAttribute('ngscheckmate_bed')
-params.mutect2_pon = getGenomeAttribute('mutect2_pon')
-params.mutect2_pon_tbi = getGenomeAttribute('mutect2_pon_tbi')
-params.sentieon_dnascope_model = getGenomeAttribute('sentieon_dnascope_model')
-params.snpeff_db = getGenomeAttribute('snpeff_db')
-params.vep_cache_version = getGenomeAttribute('vep_cache_version')
-params.vep_genome = getGenomeAttribute('vep_genome')
-params.vep_species = getGenomeAttribute('vep_species')
-=======
 params.ascat_alleles              = getGenomeAttribute('ascat_alleles')
 params.ascat_genome               = getGenomeAttribute('ascat_genome')
 params.ascat_loci                 = getGenomeAttribute('ascat_loci')
@@ -93,14 +55,13 @@ params.mappability                = getGenomeAttribute('mappability')
 params.msisensor2_models          = getGenomeAttribute('msisensor2_models')
 params.msisensorpro_scan          = getGenomeAttribute('msisensorpro_scan')
 params.ngscheckmate_bed           = getGenomeAttribute('ngscheckmate_bed')
-params.pon                        = getGenomeAttribute('pon')
-params.pon_tbi                    = getGenomeAttribute('pon_tbi')
+params.mutect2_pon                = getGenomeAttribute('mutect2_pon')
+params.mutect2_pon_tbi            = getGenomeAttribute('mutect2_pon_tbi')
 params.sentieon_dnascope_model    = getGenomeAttribute('sentieon_dnascope_model')
 params.snpeff_db                  = getGenomeAttribute('snpeff_db')
 params.vep_cache_version          = getGenomeAttribute('vep_cache_version')
 params.vep_genome                 = getGenomeAttribute('vep_genome')
 params.vep_species                = getGenomeAttribute('vep_species')
->>>>>>> upstream/master
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -138,7 +99,6 @@ workflow NFCORE_PCBOMICS {
     rnaseq_samplesheet
 
     main:
-<<<<<<< HEAD
 	if (params.mode == 'rnaseq') {
 	    RNASEQ(rnaseq_samplesheet)
 	}
@@ -594,11 +554,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-<<<<<<< HEAD
         NFCORE_PCBOMICS.out.multiqc_report,
-=======
-        NFCORE_SAREK.out.multiqc_report,
->>>>>>> upstream/master
     )
 
     publish:
