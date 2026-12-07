@@ -1,3 +1,10 @@
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/nf-core-sarek_logo_dark.png">
+    <img alt="nf-core/sarek" src="docs/images/nf-core-sarek_logo_light.png">
+  </picture>
+</h1>
+
 ## Introduction
 <img align="right" title="Sarek Workflow" src="docs/images/nf-core-sarek.png" width=30%>
 This is a workflow designed to work with genomics data at the [Perkins Cancer Biobank (PCB)](https://perkins.org.au/research/disease/cancer/cancer-biobank/). The pipeline is based on **nf-core/sarek**,  **nf-core/createpanelrefs**, as well as many other **nf-core** [subworkflows](https://nf-co.re/subworkflows) and [modules](https://nf-co.re/modules) to incorporate different analyses for Whole Exome Sequencing data analyses at PCB.
@@ -15,7 +22,6 @@ It also includes **nf-core/rnaseq** and **nf-core/differentialabundance** for RN
 -->
 
 ## Pipeline summary
-
 
 ## Usage
 
@@ -66,7 +72,6 @@ Friederike Hanssen and Gisela Gabernet at [QBiC](https://www.qbic.uni-tuebingen.
 The Nextflow DSL2 conversion of the pipeline was lead by Friederike Hanssen and Maxime U Garcia.
 
 Maintenance is now lead by Friederike Hanssen (now at [Seqera](https://seqera.io)) and Maxime U Garcia.
-
 
 ## Acknowledgements
 

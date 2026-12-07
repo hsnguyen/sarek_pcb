@@ -12,8 +12,10 @@ workflow PANELS_CREATION {
     take:
     input_sample
     aligner
+    group_by_umi_strategy
     skip_tools
     step
+    wes
     ascat_alleles
     ascat_loci
     ascat_loci_gc
@@ -32,8 +34,13 @@ workflow PANELS_CREATION {
     dict
     fasta
     fasta_fai
+    force_call_alleles
+    force_call_alleles_tbi
     germline_resource
     germline_resource_tbi
+    contamination_resource
+    contamination_resource_tbi
+    contamination_resource_provided
     index_alignment
     intervals_and_num_intervals
     intervals_bed_combined
@@ -70,7 +77,7 @@ workflow PANELS_CREATION {
     vep_fasta
     vep_genome
     vep_species
-    snpsift_db
+    snpsift_dbq
 
     main:
     ch_normal_samples_for_panels = input_sample.filter { sample -> sample[0].status == 0 }
@@ -78,9 +85,11 @@ workflow PANELS_CREATION {
     SAREK(
         ch_normal_samples_for_panels,
         aligner,
+        group_by_umi_strategy,
         skip_tools,
         step,
         'no_tools',
+        wes,
         ascat_alleles,
         ascat_loci,
         ascat_loci_gc,
@@ -99,8 +108,13 @@ workflow PANELS_CREATION {
         dict,
         fasta,
         fasta_fai,
+        force_call_alleles,
+        force_call_alleles_tbi,
         germline_resource,
         germline_resource_tbi,
+        contamination_resource,
+        contamination_resource_tbi,
+        contamination_resource_provided,
         index_alignment,
         intervals_and_num_intervals,
         intervals_bed_combined,

@@ -2,30 +2,31 @@
 // GERMLINE VARIANT CALLING
 //
 
-include { BAM_JOINT_CALLING_GERMLINE_GATK                                              } from '../bam_joint_calling_germline_gatk/main'
-include { BAM_JOINT_CALLING_GERMLINE_SENTIEON                                          } from '../bam_joint_calling_germline_sentieon/main'
-include { BAM_VARIANT_CALLING_CNVKIT                                                   } from '../bam_variant_calling_cnvkit/main'
-include { BAM_VARIANT_CALLING_DEEPVARIANT                                              } from '../bam_variant_calling_deepvariant/main'
-include { BAM_VARIANT_CALLING_FREEBAYES                                                } from '../bam_variant_calling_freebayes/main'
-include { BAM_VARIANT_CALLING_GERMLINE_MANTA                                           } from '../bam_variant_calling_germline_manta/main'
-include { BAM_VARIANT_CALLING_HAPLOTYPECALLER                                          } from '../bam_variant_calling_haplotypecaller/main'
-include { BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER                               } from '../bam_variant_calling_parabricks_haplotypecaller/main'
-include { BAM_VARIANT_CALLING_INDEXCOV                                                 } from '../bam_variant_calling_indexcov/main'
-include { BAM_VARIANT_CALLING_SENTIEON_DNASCOPE                                        } from '../bam_variant_calling_sentieon_dnascope/main'
-include { BAM_VARIANT_CALLING_SENTIEON_HAPLOTYPER                                      } from '../bam_variant_calling_sentieon_haplotyper/main'
-include { BAM_VARIANT_CALLING_MPILEUP                                                  } from '../bam_variant_calling_mpileup/main'
-include { BAM_VARIANT_CALLING_SINGLE_STRELKA                                           } from '../bam_variant_calling_single_strelka/main'
-include { BAM_VARIANT_CALLING_SINGLE_TIDDIT                                            } from '../bam_variant_calling_single_tiddit/main'
-include { SENTIEON_DNAMODELAPPLY                                                       } from '../../../modules/nf-core/sentieon/dnamodelapply/main'
-include { VCF_VARIANT_FILTERING_GATK                                                   } from '../vcf_variant_filtering_gatk/main'
-include { VCF_VARIANT_FILTERING_GATK as SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_GATK } from '../vcf_variant_filtering_gatk/main'
+include { BAM_JOINT_CALLING_GERMLINE_GATK                                                                    } from '../bam_joint_calling_germline_gatk/main'
+include { BAM_JOINT_CALLING_GERMLINE_SENTIEON                                                                } from '../bam_joint_calling_germline_sentieon/main'
+include { BAM_VARIANT_CALLING_CNVKIT                                                                         } from '../bam_variant_calling_cnvkit/main'
+include { BAM_VARIANT_CALLING_DEEPVARIANT                                                                    } from '../bam_variant_calling_deepvariant/main'
+include { BAM_VARIANT_CALLING_PARABRICKS_DEEPVARIANT                                                         } from '../bam_variant_calling_parabricks_deepvariant/main'
+include { BAM_VARIANT_CALLING_FREEBAYES                                                                      } from '../bam_variant_calling_freebayes/main'
+include { BAM_VARIANT_CALLING_GERMLINE_MANTA                                                                 } from '../bam_variant_calling_germline_manta/main'
+include { BAM_VARIANT_CALLING_HAPLOTYPECALLER                                                                } from '../bam_variant_calling_haplotypecaller/main'
+include { BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER                                                     } from '../bam_variant_calling_parabricks_haplotypecaller/main'
+include { BAM_VARIANT_CALLING_INDEXCOV                                                                       } from '../bam_variant_calling_indexcov/main'
+include { BAM_VARIANT_CALLING_SENTIEON_DNASCOPE                                                              } from '../bam_variant_calling_sentieon_dnascope/main'
+include { BAM_VARIANT_CALLING_SENTIEON_HAPLOTYPER                                                            } from '../bam_variant_calling_sentieon_haplotyper/main'
+include { BAM_VARIANT_CALLING_MPILEUP                                                                        } from '../bam_variant_calling_mpileup/main'
+include { BAM_VARIANT_CALLING_SINGLE_STRELKA                                                                 } from '../bam_variant_calling_single_strelka/main'
+include { BAM_VARIANT_CALLING_SINGLE_TIDDIT                                                                  } from '../bam_variant_calling_single_tiddit/main'
+include { SENTIEON_DNAMODELAPPLY                                                                             } from '../../../modules/nf-core/sentieon/dnamodelapply/main'
+include { VCF_VARIANT_FILTERING_HAPLOTYPECALLER                                                              } from '../vcf_variant_filtering_haplotypecaller'
+include { VCF_VARIANT_FILTERING_HAPLOTYPECALLER as SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_HAPLOTYPECALLER } from '../vcf_variant_filtering_haplotypecaller'
 
 workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     take:
     tools                             // Mandatory, list of tools to apply
     skip_tools                        // Mandatory, list of tools to skip
     bam                               // channel: [mandatory] meta, bam
-    cram                              // channel: [mandatory] meta, cram
+    cram                              // channel: [mandatory] meta, cram, crai
     bwa                               // channel: [mandatory] meta, bwa
     cnvkit_reference                  // channel: [optional] cnvkit reference
     dbsnp                             // channel: [mandatory] meta, dbsnp
@@ -46,6 +47,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     known_sites_snps_tbi
     known_snps_vqsr
     joint_germline                    // boolean: [mandatory] [default: false] joint calling of germline variants
+    wes                               // boolean: [mandatory] [default: false] whether targeted data is processed
     skip_haplotypecaller_filter       // boolean: [mandatory] [default: false] whether to filter haplotypecaller single sample vcfs
     sentieon_haplotyper_emit_mode     // channel: [mandatory] value channel with string
     sentieon_dnascope_emit_mode       // channel: [mandatory] value channel with string
@@ -54,13 +56,16 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
 
     main:
     //TODO: Temporary until the if's can be removed and printing to terminal is prevented with "when" in the modules.config
-    gvcf_sentieon_dnascope     = channel.empty()
-    gvcf_sentieon_haplotyper   = channel.empty()
-    gvcf_tbi_sentieon_dnascope = channel.empty()
-    gvcf_tbi_sentieon_haplotyper = channel.empty()
+    gvcf_parabricks_haplotypecaller     = channel.empty()
+    gvcf_sentieon_dnascope              = channel.empty()
+    gvcf_sentieon_haplotyper            = channel.empty()
+    gvcf_tbi_parabricks_haplotypecaller = channel.empty()
+    gvcf_tbi_sentieon_dnascope          = channel.empty()
+    gvcf_tbi_sentieon_haplotyper        = channel.empty()
 
     out_indexcov                       = channel.empty()
     vcf_deepvariant                    = channel.empty()
+    vcf_parabricks_deepvariant         = channel.empty()
     vcf_freebayes                      = channel.empty()
     vcf_haplotypecaller                = channel.empty()
     vcf_manta                          = channel.empty()
@@ -71,6 +76,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     vcf_strelka                        = channel.empty()
     vcf_tiddit                         = channel.empty()
     tbi_deepvariant                    = channel.empty()
+    tbi_parabricks_deepvariant         = channel.empty()
     tbi_freebayes                      = channel.empty()
     tbi_haplotypecaller                = channel.empty()
     tbi_manta                          = channel.empty()
@@ -123,6 +129,18 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
 
         vcf_deepvariant = BAM_VARIANT_CALLING_DEEPVARIANT.out.vcf
         tbi_deepvariant = BAM_VARIANT_CALLING_DEEPVARIANT.out.tbi
+    }
+
+    // PARABRICKS DEEPVARIANT
+    if (tools && tools.split(',').contains('parabricks_deepvariant')) {
+        BAM_VARIANT_CALLING_PARABRICKS_DEEPVARIANT(
+            cram,
+            fasta,
+            intervals_bed_combined
+        )
+
+        vcf_parabricks_deepvariant = BAM_VARIANT_CALLING_PARABRICKS_DEEPVARIANT.out.vcf
+        tbi_parabricks_deepvariant = BAM_VARIANT_CALLING_PARABRICKS_DEEPVARIANT.out.tbi
     }
 
     // FREEBAYES
@@ -178,7 +196,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
             // If single sample track, check if filtering should be done
             if (!skip_haplotypecaller_filter) {
 
-                VCF_VARIANT_FILTERING_GATK(
+                VCF_VARIANT_FILTERING_HAPLOTYPECALLER(
                     vcf_haplotypecaller.join(tbi_haplotypecaller, failOnDuplicate: true, failOnMismatch: true),
                     fasta.map{ _meta, fasta_ -> [ fasta_ ] },
                     fasta_fai.map{ _meta, fasta_fai_ -> [ fasta_fai_ ] },
@@ -187,8 +205,8 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
                     known_sites_indels.concat(known_sites_snps).flatten().unique().collect(),
                     known_sites_indels_tbi.concat(known_sites_snps_tbi).flatten().unique().collect())
 
-                vcf_haplotypecaller = VCF_VARIANT_FILTERING_GATK.out.filtered_vcf
-                tbi_haplotypecaller = VCF_VARIANT_FILTERING_GATK.out.filtered_tbi
+                vcf_haplotypecaller = VCF_VARIANT_FILTERING_HAPLOTYPECALLER.out.filtered_vcf
+                tbi_haplotypecaller = VCF_VARIANT_FILTERING_HAPLOTYPECALLER.out.filtered_tbi
 
             }
         }
@@ -202,8 +220,10 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
             intervals_bed_combined
         )
 
-        vcf_parabricks_haplotypecaller = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.vcf
-        tbi_parabricks_haplotypecaller = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.tbi
+        vcf_parabricks_haplotypecaller      = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.vcf
+        tbi_parabricks_haplotypecaller      = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.tbi
+        gvcf_parabricks_haplotypecaller     = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.gvcf
+        gvcf_tbi_parabricks_haplotypecaller = BAM_VARIANT_CALLING_PARABRICKS_HAPLOTYPECALLER.out.gvcf_tbi
     }
 
     // MANTA
@@ -220,7 +240,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     }
 
     // INDEXCOV, for WGS only
-    if (params.wes == false && tools_list.contains('indexcov')) {
+    if (wes == false && tools_list.contains('indexcov')) {
         BAM_VARIANT_CALLING_INDEXCOV (
             cram,
             fasta,
@@ -328,7 +348,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
             // If single sample track, check if filtering should be done
             if (!skip_tools_list.contains('haplotyper_filter')) {
 
-                SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_GATK(
+                SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_HAPLOTYPECALLER(
                     vcf_sentieon_haplotyper.join(tbi_sentieon_haplotyper, failOnDuplicate: true, failOnMismatch: true),
                     fasta.map{ _meta, fasta_ -> [ fasta_ ] },
                     fasta_fai.map{ _meta, fasta_fai_ -> [ fasta_fai_ ] },
@@ -337,8 +357,8 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
                     known_sites_indels.concat(known_sites_snps).flatten().unique().collect(),
                     known_sites_indels_tbi.concat(known_sites_snps_tbi).flatten().unique().collect())
 
-                vcf_sentieon_haplotyper = SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_GATK.out.filtered_vcf
-                tbi_sentieon_haplotyper = SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_GATK.out.filtered_tbi
+                vcf_sentieon_haplotyper = SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_HAPLOTYPECALLER.out.filtered_vcf
+                tbi_sentieon_haplotyper = SENTIEON_HAPLOTYPER_VCF_VARIANT_FILTERING_HAPLOTYPECALLER.out.filtered_tbi
             }
         }
     }
@@ -375,6 +395,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
 
     vcf_all = channel.empty().mix(
         vcf_deepvariant,
+        vcf_parabricks_deepvariant,
         vcf_freebayes,
         vcf_haplotypecaller,
         vcf_manta,
@@ -388,6 +409,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
 
     tbi_all = channel.empty().mix(
         tbi_deepvariant,
+        tbi_parabricks_deepvariant,
         tbi_freebayes,
         tbi_haplotypecaller,
         tbi_manta,
@@ -400,13 +422,16 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     )
 
     emit:
+    gvcf_parabricks_haplotypecaller
     gvcf_sentieon_dnascope
     gvcf_sentieon_haplotyper
+    gvcf_tbi_parabricks_haplotypecaller
     gvcf_tbi_sentieon_dnascope
     gvcf_tbi_sentieon_haplotyper
     out_indexcov
     vcf_all
     vcf_deepvariant
+    vcf_parabricks_deepvariant
     vcf_freebayes
     vcf_haplotypecaller
     vcf_manta
@@ -418,6 +443,7 @@ workflow BAM_VARIANT_CALLING_GERMLINE_ALL {
     vcf_tiddit
     tbi_all
     tbi_deepvariant
+    tbi_parabricks_deepvariant
     tbi_freebayes
     tbi_haplotypecaller
     tbi_manta

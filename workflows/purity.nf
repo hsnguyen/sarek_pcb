@@ -9,8 +9,10 @@ workflow PURITY {
     take:
     input_sample
     aligner
+    group_by_umi_strategy
     skip_tools
     step
+    wes
     ascat_alleles
     ascat_loci
     ascat_loci_gc
@@ -29,8 +31,13 @@ workflow PURITY {
     dict
     fasta
     fasta_fai
+    force_call_alleles
+    force_call_alleles_tbi
     germline_resource
     germline_resource_tbi
+    contamination_resource
+    contamination_resource_tbi
+    contamination_resource_provided
     index_alignment
     intervals_and_num_intervals
     intervals_bed_combined
@@ -92,8 +99,10 @@ workflow PURITY {
     SAREK_NO_MUTECT2(
         ch_tumour_with_vcf,
         aligner,
+        group_by_umi_strategy,
         skip_tools,
         step,
+        wes,
         'no_tools',
         ascat_alleles,
         ascat_loci,
@@ -113,8 +122,13 @@ workflow PURITY {
         dict,
         fasta,
         fasta_fai,
+        force_call_alleles,
+        force_call_alleles_tbi,
         germline_resource,
         germline_resource_tbi,
+        contamination_resource,
+        contamination_resource_tbi,
+        contamination_resource_provided,
         index_alignment,
         intervals_and_num_intervals,
         intervals_bed_combined,
@@ -157,8 +171,10 @@ workflow PURITY {
     SAREK_MUTECT2(
         ch_tumour_without_vcf,
         aligner,
+        group_by_umi_strategy,
         skip_tools,
         step,
+        wes,
         'mutect2',
         ascat_alleles,
         ascat_loci,
@@ -178,8 +194,13 @@ workflow PURITY {
         dict,
         fasta,
         fasta_fai,
+        force_call_alleles,
+        force_call_alleles_tbi,
         germline_resource,
         germline_resource_tbi,
+        contamination_resource,
+        contamination_resource_tbi,
+        contamination_resource_provided,
         index_alignment,
         intervals_and_num_intervals,
         intervals_bed_combined,
