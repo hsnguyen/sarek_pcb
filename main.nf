@@ -73,7 +73,6 @@ include { SAREK } from './workflows/sarek'
 include { PANELS_CREATION } from './workflows/panels_creation'
 include { PURITY } from './workflows/purity'
 include { RNASEQ } from './workflows/rnaseq'
-include { SAREK                            } from './workflows/sarek'
 include { PIPELINE_COMPLETION              } from './subworkflows/local/utils_nfcore_sarek_pipeline'
 include { PIPELINE_INITIALISATION          } from './subworkflows/local/utils_nfcore_sarek_pipeline'
 include { intervalsParam                   } from './subworkflows/local/utils_nfcore_sarek_pipeline'
@@ -134,8 +133,8 @@ workflow NFCORE_PCBOMICS {
 	        params.known_snps_tbi,
 	        params.msisensor2_models,
 	        params.msisensorpro_scan,
-	        params.pon,
-	        params.pon_tbi,
+	        params.mutect2_pon,
+	        params.mutect2_pon_tbi,
 	        params.aligner,
 	        params.step,
 	        params.tools ?: 'no_tools',

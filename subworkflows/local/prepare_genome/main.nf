@@ -51,8 +51,8 @@ workflow PREPARE_GENOME {
     known_snps_tbi_in             // params.known_snps_tbi
     msisensor2_models_in          // channel: [optional]  msisensor2_models
     msisensorpro_scan_in          // channel: [optional]  msisensorpro_scan
-    pon_in                        // params.pon
-    pon_tbi_in                    // params.pon_tbi
+    mutect2_pon_in                        // params.pon
+    mutect2_pon_tbi_in                    // params.pon_tbi
     aligner                       // params.aligner
     step                          // params.step
     tools                         // params.tools

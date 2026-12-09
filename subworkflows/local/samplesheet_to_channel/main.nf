@@ -473,154 +473,154 @@ workflow SAMPLESHEET_TO_CHANNEL {
             }
         }
 
-^	    if (step == 'mapping' && aligner.contains("dragmap") && !(skip_tools && skip_tools.split(',').contains("baserecalibrator"))) {
-^	        log.warn("DragMap was specified as aligner. Base recalibration is not contained in --skip_tools. It is recommended to skip baserecalibration when using DragMap\nhttps://gatk.broadinstitute.org/hc/en-us/articles/4407897446939--How-to-Run-germline-single-sample-short-variant-discovery-in-DRAGEN-mode")
-^	    }
-^	
-^	    if (step == 'mapping' && (aligner.contains("parabricks") || aligner.contains("sentieon-bwamem")) && umi_read_structure) {
-^	        error("${aligner} is currently not compatible with FGBio UMI handling. Please choose a different aligner.")
-^	    }
-^	
-^	    if (step == 'mapping' && aligner.contains("parabricks" ) && umi_in_read_header) {
-^	        error("${aligner} is currently not compatible with extracting UMIs from read headers. Please choose a different aligner.")
-^	    }
-^	
-^	    if (step == 'mapping' && aligner.contains("parabricks")  && umi_location) {
-^	        error("${aligner} is currently not compatible with UMI extraction from reads through fastp. Please choose a different aligner.")
-^	    }
-^	
-^	    if (step == 'mapping' && umi_read_structure && umi_location) {
-^	        error("UMI extraction from reads through fastp (umi_location) and fgbio consensus read generation (umi_read_structure) cannot be used together. Please choose one of the two options.")
-^	    }
-^	
-^	    if (step == 'mapping' && umi_read_structure && umi_in_read_header) {
-^	        // If UMIs are in read header, then we cannot use umi_read_structure separately, and instead the UMIs will be taken directly from the header
-^	        // This requires us to set umi_read_structure to "+T +T" to indicate that UMIs are in the read header
-^	        if( umi_read_structure != "+T +T" ) {
-^	            error("UMI extraction from read headers (`umi_in_read_header`) will override  `umi_read_structure` when using fgbio consensus generation. Please set `umi_read_structure` to '+T +T'.")
-^	        }
-^	    }
-^	
-^	    if (step == 'mapping' && umi_in_read_header && umi_location) {
-^	        error("UMI extraction from read headers (umi_in_read_header) and UMI extraction (umi_location) from reads through fastp cannot be used together. Please choose one of the two options.")
-^	    }
-^	
-^	    if (step == 'mapping' && umi_location && !umi_length) {
-^	        error("UMI extraction (umi_location) from reads through fastp requires a UMI length to be specified.")
-^	    }
-^	
-^	    if (tools && tools.split(',').contains("sentieon_haplotyper") && joint_germline && (!sentieon_haplotyper_emit_mode || !sentieon_haplotyper_emit_mode.contains('gvcf'))) {
-^	        error("When setting the option `--joint_germline` and including `sentieon_haplotyper` among the requested tools, please set `--sentieon_haplotyper_emit_mode` to include `gvcf`.")
-^	    }
-^	
-^	    // MarkDuplicatesSpark can't do UMI based deduplication
-^	    if (tools && tools.split(',').contains('markduplicates_spark') && (umi_in_read_header || umi_location )) {
-^	        error("UMI based deduplication is not supported by MarkDuplicatesSpark. Please choose a different tool for deduplication.")
-^	    }
-^	
-^	    // Check the UMI read structure is correct using fgbio plugin
-^	    // Copied from fastquorum
-^	    if( umi_read_structure) {
-^	        umi_read_structure.tokenize(" ").each { rs->
-^	        // If parsing the read structure fails, then a java.lang.reflect.InvocationTargetException will be thrown, with
-^	        // the cause containing the exception produced by fgbio.
-^	        try {
-^	            readStructure(rs)
-^	        } catch (java.lang.reflect.InvocationTargetException ex) {
-^	            def message = """
-^	                |Please check the input UMI Read structure`${umi_read_structure}` invalid
-^	                |
-^	                |   ${ex.getCause().getMessage()}
-^	                |
-^	                |   For more information on read structures, visit: https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures
-^	                |
-^	                |   Validate your read structures here: https://fulcrumgenomics.github.io/fgbio/validate-read-structure.html
-^	                |""".stripMargin()
-^	            error(message)
-^	            throw ex
-^	        }
-^	    }
-^	    }
-^	
-^	    // Fails or warns when missing files or params for ascat
-^	    if (tools && tools.split(',').contains('ascat')) {
-^	        if (!ascat_alleles) {
-^	            error("No allele files were provided for running ASCAT. Please provide a zip folder with allele files.")
-^	        }
-^	        if (!ascat_loci) {
-^	            error("No loci files were provided for running ASCAT. Please provide a zip folder with loci files.")
-^	        }
-^	        if (!ascat_loci_gc && !ascat_loci_rt) {
-^	            log.warn("No LogRCorrection performed in ASCAT. For LogRCorrection to run, please provide either loci gc files or both loci gc files and loci rt files.")
-^	        }
-^	        if (wes) {
-^	            log.warn("Default reference files not suited for running ASCAT on WES data. It's recommended to use the reference files provided here: https://github.com/Wedge-lab/battenberg#required-reference-files")
-^	        }
-^	    }
-^	
-^	    // Warns when missing files or params for mutect2 and parabricks_mutectcaller
-^	    [mutect2: 'Mutect2', parabricks_mutectcaller: 'Parabricks MutectCaller'].each { tool, tool_name ->
-^	        if (tools && tools.split(',').contains(tool)) {
-^	            if (!pon) {
-^	                log.warn("No Panel-of-normal was specified for ${tool_name}.\nIt is highly recommended to use one: https://gatk.broadinstitute.org/hc/en-us/articles/5358911630107-Mutect2\nFor more information on how to create one: https://gatk.broadinstitute.org/hc/en-us/articles/5358921041947-CreateSomaticPanelOfNormals-BETA-")
-^	            }
-^	            if (!germline_resource) {
-^	                log.warn("If ${tool_name} is specified without a germline resource, calling runs without the germline prior.\nIt is recommended to use one: https://gatk.broadinstitute.org/hc/en-us/articles/5358911630107-Mutect2")
-^	            }
-^	            if (!germline_resource && !contamination_resource) {
-^	                log.warn("If ${tool_name} is specified without a germline resource or a contamination resource, calls are filtered without contamination estimation.\nTo estimate contamination, provide `--contamination_resource` or `--germline_resource`: https://nf-co.re/sarek/usage#how-to-provide-a-contamination-resource-for-mutect2")
-^	            }
-^	            if (pon && pon.contains("/Homo_sapiens/GATK/GRCh38/Annotation/GATKBundle/1000g_pon.hg38.vcf.gz")) {
-^	                log.warn("The default Panel-of-Normals provided by GATK is used for ${tool_name}.\nIt is highly recommended to generate one from normal samples that are technically similar to the tumor ones.\nFor more information: https://gatk.broadinstitute.org/hc/en-us/articles/360035890631-Panel-of-Normals-PON-")
-^	            }
-^	        }
-^	    }
-^	
-^	    // Fails when missing resources for baserecalibrator
-^	    // Warns when missing resources for haplotypecaller
-^	    if (!dbsnp && !known_indels) {
-^	        if (step in ['mapping', 'markduplicates', 'prepare_recalibration', 'recalibrate'] && (!skip_tools || (skip_tools && !skip_tools.split(',').contains('baserecalibrator')))) {
-^	            error("Base quality score recalibration requires at least one resource file. Please provide at least one of `--dbsnp` or `--known_indels`\nYou can skip this step in the workflow by adding `--skip_tools baserecalibrator` to the command.")
-^	        }
-^	        if (tools && (tools.split(',').contains('haplotypecaller') || tools.split(',').contains('sentieon_haplotyper') || tools.split(',').contains('sentieon_dnascope'))) {
-^	            log.warn("If GATK's Haplotypecaller, Sentieon's Dnascope or Sentieon's Haplotyper is specified, without `--dbsnp` or `--known_indels no filtering will be done. For filtering, please provide at least one of `--dbsnp` or `--known_indels`.\nFor more information see FilterVariantTranches (single-sample, default): https://gatk.broadinstitute.org/hc/en-us/articles/5358928898971-FilterVariantTranches\nFor more information see VariantRecalibration (--joint_germline): https://gatk.broadinstitute.org/hc/en-us/articles/5358906115227-VariantRecalibrator\nFor more information on GATK Best practice germline variant calling: https://gatk.broadinstitute.org/hc/en-us/articles/360035535932-Germline-short-variant-discovery-SNPs-Indels-")
-^	        }
-^	    }
-^	    if (tools && tools.split(',').contains('haplotypecaller') && joint_germline && no_intervals) {
-^	        System.err.println("Joint germline variant calling with GATK's HaplotypeCaller requires intervals because GenomicsDB cannot be used without them. Please provide intervals or remove `--no_intervals`.")
-^	        error("Execution halted due to missing intervals.")
-^	    }
-^	
-^	    if (tools && (tools.split(',').contains('haplotypecaller') || tools.split(',').contains('sentieon_haplotyper') || tools.split(',').contains('sentieon_dnascope')) && joint_germline && (!dbsnp || !known_indels || !known_snps)) {
-^	        log.warn(
-^	            """If GATK's Haplotypecaller, Sentieon's Dnascope and/or Sentieon's Haplotyper is specified, but without `--dbsnp`, `--known_snps`, `--known_indels` or the associated resource labels (ie `known_snps_vqsr`), no variant recalibration will be done. For recalibration you must provide all of these resources.\nFor more information see VariantRecalibration: https://gatk.broadinstitute.org/hc/en-us/articles/5358906115227-VariantRecalibrator"""
-^	        )
-^	    }
-^	
-^	    if (tools && tools.split(',').contains('sentieon_dnascope') && joint_germline && (!sentieon_dnascope_emit_mode || !sentieon_dnascope_emit_mode.split(',').contains('gvcf'))) {
-^	        error("When using Sentieon Dnascope for joint-germline variant-calling the option `--sentieon_dnascope_emit_mode` has to include `gvcf`.")
-^	    }
-^	
-^	    if (tools && tools.split(',').contains('sentieon_haplotyper') && joint_germline && (!sentieon_haplotyper_emit_mode || !sentieon_haplotyper_emit_mode.split(',').contains('gvcf'))) {
-^	        error("When using Sentieon Haplotyper for joint-germline variant-calling the option `--sentieon_haplotyper_emit_mode` has to include `gvcf`.")
-^	    }
-^	
-^	
-^	    // Fails when --joint_mutect2 is used without enabling mutect2
-^	    if (joint_mutect2 && (!tools || !tools.split(',').contains('mutect2'))) {
-^	        error("The mutect2 should be specified as one of the tools when doing joint somatic variant calling with Mutect2. (The mutect2 could be specified by adding `--tools mutect2` to the nextflow command.)")
-^	    }
-^	
-^	    // Fails when missing tools for variant_calling or annotate
-^	    if ((step == 'variant_calling' || step == 'annotate') && !tools) {
-^	        error("Please specify at least one tool when using `--step ${step}`.\nhttps://nf-co.re/sarek/parameters#tools")
-^	    }
-^	
-^	    // Fails when missing sex information for CNV tools or varlociraptor
-^	    if (tools && (tools.split(',').contains('ascat') || tools.split(',').contains('controlfreec') || tools.split(',').contains('varlociraptor'))) {
-^	        input_sample.map { sample ->
-^	            if (sample[0].sex == 'NA') {
-^	                error("Please specify sex information for each sample in your samplesheet when using '--tools' with 'ascat' or 'controlfreec' or 'varlociraptor'.\nhttps://nf-co.re/sarek/usage#input-samplesheet-configurations")
+	    if (step == 'mapping' && aligner.contains("dragmap") && !(skip_tools && skip_tools.split(',').contains("baserecalibrator"))) {
+	        log.warn("DragMap was specified as aligner. Base recalibration is not contained in --skip_tools. It is recommended to skip baserecalibration when using DragMap\nhttps://gatk.broadinstitute.org/hc/en-us/articles/4407897446939--How-to-Run-germline-single-sample-short-variant-discovery-in-DRAGEN-mode")
+	    }
+	
+	    if (step == 'mapping' && (aligner.contains("parabricks") || aligner.contains("sentieon-bwamem")) && umi_read_structure) {
+	        error("${aligner} is currently not compatible with FGBio UMI handling. Please choose a different aligner.")
+	    }
+	
+	    if (step == 'mapping' && aligner.contains("parabricks" ) && umi_in_read_header) {
+	        error("${aligner} is currently not compatible with extracting UMIs from read headers. Please choose a different aligner.")
+	    }
+	
+	    if (step == 'mapping' && aligner.contains("parabricks")  && umi_location) {
+	        error("${aligner} is currently not compatible with UMI extraction from reads through fastp. Please choose a different aligner.")
+	    }
+	
+	    if (step == 'mapping' && umi_read_structure && umi_location) {
+	        error("UMI extraction from reads through fastp (umi_location) and fgbio consensus read generation (umi_read_structure) cannot be used together. Please choose one of the two options.")
+	    }
+	
+	    if (step == 'mapping' && umi_read_structure && umi_in_read_header) {
+	        // If UMIs are in read header, then we cannot use umi_read_structure separately, and instead the UMIs will be taken directly from the header
+	        // This requires us to set umi_read_structure to "+T +T" to indicate that UMIs are in the read header
+	        if( umi_read_structure != "+T +T" ) {
+	            error("UMI extraction from read headers (`umi_in_read_header`) will override  `umi_read_structure` when using fgbio consensus generation. Please set `umi_read_structure` to '+T +T'.")
+	        }
+	    }
+	
+	    if (step == 'mapping' && umi_in_read_header && umi_location) {
+	        error("UMI extraction from read headers (umi_in_read_header) and UMI extraction (umi_location) from reads through fastp cannot be used together. Please choose one of the two options.")
+	    }
+	
+	    if (step == 'mapping' && umi_location && !umi_length) {
+	        error("UMI extraction (umi_location) from reads through fastp requires a UMI length to be specified.")
+	    }
+	
+	    if (tools && tools.split(',').contains("sentieon_haplotyper") && joint_germline && (!sentieon_haplotyper_emit_mode || !sentieon_haplotyper_emit_mode.contains('gvcf'))) {
+	        error("When setting the option `--joint_germline` and including `sentieon_haplotyper` among the requested tools, please set `--sentieon_haplotyper_emit_mode` to include `gvcf`.")
+	    }
+	
+	    // MarkDuplicatesSpark can't do UMI based deduplication
+	    if (tools && tools.split(',').contains('markduplicates_spark') && (umi_in_read_header || umi_location )) {
+	        error("UMI based deduplication is not supported by MarkDuplicatesSpark. Please choose a different tool for deduplication.")
+	    }
+	
+	    // Check the UMI read structure is correct using fgbio plugin
+	    // Copied from fastquorum
+	    if( umi_read_structure) {
+	        umi_read_structure.tokenize(" ").each { rs->
+	        // If parsing the read structure fails, then a java.lang.reflect.InvocationTargetException will be thrown, with
+	        // the cause containing the exception produced by fgbio.
+	        try {
+	            readStructure(rs)
+	        } catch (java.lang.reflect.InvocationTargetException ex) {
+	            def message = """
+	                |Please check the input UMI Read structure`${umi_read_structure}` invalid
+	                |
+	                |   ${ex.getCause().getMessage()}
+	                |
+	                |   For more information on read structures, visit: https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures
+	                |
+	                |   Validate your read structures here: https://fulcrumgenomics.github.io/fgbio/validate-read-structure.html
+	                |""".stripMargin()
+	            error(message)
+	            throw ex
+	        }
+	    }
+	    }
+	
+	    // Fails or warns when missing files or params for ascat
+	    if (tools && tools.split(',').contains('ascat')) {
+	        if (!ascat_alleles) {
+	            error("No allele files were provided for running ASCAT. Please provide a zip folder with allele files.")
+	        }
+	        if (!ascat_loci) {
+	            error("No loci files were provided for running ASCAT. Please provide a zip folder with loci files.")
+	        }
+	        if (!ascat_loci_gc && !ascat_loci_rt) {
+	            log.warn("No LogRCorrection performed in ASCAT. For LogRCorrection to run, please provide either loci gc files or both loci gc files and loci rt files.")
+	        }
+	        if (wes) {
+	            log.warn("Default reference files not suited for running ASCAT on WES data. It's recommended to use the reference files provided here: https://github.com/Wedge-lab/battenberg#required-reference-files")
+	        }
+	    }
+	
+	    // Warns when missing files or params for mutect2 and parabricks_mutectcaller
+	    [mutect2: 'Mutect2', parabricks_mutectcaller: 'Parabricks MutectCaller'].each { tool, tool_name ->
+	        if (tools && tools.split(',').contains(tool)) {
+	            if (!pon) {
+	                log.warn("No Panel-of-normal was specified for ${tool_name}.\nIt is highly recommended to use one: https://gatk.broadinstitute.org/hc/en-us/articles/5358911630107-Mutect2\nFor more information on how to create one: https://gatk.broadinstitute.org/hc/en-us/articles/5358921041947-CreateSomaticPanelOfNormals-BETA-")
+	            }
+	            if (!germline_resource) {
+	                log.warn("If ${tool_name} is specified without a germline resource, calling runs without the germline prior.\nIt is recommended to use one: https://gatk.broadinstitute.org/hc/en-us/articles/5358911630107-Mutect2")
+	            }
+	            if (!germline_resource && !contamination_resource) {
+	                log.warn("If ${tool_name} is specified without a germline resource or a contamination resource, calls are filtered without contamination estimation.\nTo estimate contamination, provide `--contamination_resource` or `--germline_resource`: https://nf-co.re/sarek/usage#how-to-provide-a-contamination-resource-for-mutect2")
+	            }
+	            if (pon && pon.contains("/Homo_sapiens/GATK/GRCh38/Annotation/GATKBundle/1000g_pon.hg38.vcf.gz")) {
+	                log.warn("The default Panel-of-Normals provided by GATK is used for ${tool_name}.\nIt is highly recommended to generate one from normal samples that are technically similar to the tumor ones.\nFor more information: https://gatk.broadinstitute.org/hc/en-us/articles/360035890631-Panel-of-Normals-PON-")
+	            }
+	        }
+	    }
+	
+	    // Fails when missing resources for baserecalibrator
+	    // Warns when missing resources for haplotypecaller
+	    if (!dbsnp && !known_indels) {
+	        if (step in ['mapping', 'markduplicates', 'prepare_recalibration', 'recalibrate'] && (!skip_tools || (skip_tools && !skip_tools.split(',').contains('baserecalibrator')))) {
+	            error("Base quality score recalibration requires at least one resource file. Please provide at least one of `--dbsnp` or `--known_indels`\nYou can skip this step in the workflow by adding `--skip_tools baserecalibrator` to the command.")
+	        }
+	        if (tools && (tools.split(',').contains('haplotypecaller') || tools.split(',').contains('sentieon_haplotyper') || tools.split(',').contains('sentieon_dnascope'))) {
+	            log.warn("If GATK's Haplotypecaller, Sentieon's Dnascope or Sentieon's Haplotyper is specified, without `--dbsnp` or `--known_indels no filtering will be done. For filtering, please provide at least one of `--dbsnp` or `--known_indels`.\nFor more information see FilterVariantTranches (single-sample, default): https://gatk.broadinstitute.org/hc/en-us/articles/5358928898971-FilterVariantTranches\nFor more information see VariantRecalibration (--joint_germline): https://gatk.broadinstitute.org/hc/en-us/articles/5358906115227-VariantRecalibrator\nFor more information on GATK Best practice germline variant calling: https://gatk.broadinstitute.org/hc/en-us/articles/360035535932-Germline-short-variant-discovery-SNPs-Indels-")
+	        }
+	    }
+	    if (tools && tools.split(',').contains('haplotypecaller') && joint_germline && no_intervals) {
+	        System.err.println("Joint germline variant calling with GATK's HaplotypeCaller requires intervals because GenomicsDB cannot be used without them. Please provide intervals or remove `--no_intervals`.")
+	        error("Execution halted due to missing intervals.")
+	    }
+	
+	    if (tools && (tools.split(',').contains('haplotypecaller') || tools.split(',').contains('sentieon_haplotyper') || tools.split(',').contains('sentieon_dnascope')) && joint_germline && (!dbsnp || !known_indels || !known_snps)) {
+	        log.warn(
+	            """If GATK's Haplotypecaller, Sentieon's Dnascope and/or Sentieon's Haplotyper is specified, but without `--dbsnp`, `--known_snps`, `--known_indels` or the associated resource labels (ie `known_snps_vqsr`), no variant recalibration will be done. For recalibration you must provide all of these resources.\nFor more information see VariantRecalibration: https://gatk.broadinstitute.org/hc/en-us/articles/5358906115227-VariantRecalibrator"""
+	        )
+	    }
+	
+	    if (tools && tools.split(',').contains('sentieon_dnascope') && joint_germline && (!sentieon_dnascope_emit_mode || !sentieon_dnascope_emit_mode.split(',').contains('gvcf'))) {
+	        error("When using Sentieon Dnascope for joint-germline variant-calling the option `--sentieon_dnascope_emit_mode` has to include `gvcf`.")
+	    }
+	
+	    if (tools && tools.split(',').contains('sentieon_haplotyper') && joint_germline && (!sentieon_haplotyper_emit_mode || !sentieon_haplotyper_emit_mode.split(',').contains('gvcf'))) {
+	        error("When using Sentieon Haplotyper for joint-germline variant-calling the option `--sentieon_haplotyper_emit_mode` has to include `gvcf`.")
+	    }
+	
+	
+	    // Fails when --joint_mutect2 is used without enabling mutect2
+	    if (joint_mutect2 && (!tools || !tools.split(',').contains('mutect2'))) {
+	        error("The mutect2 should be specified as one of the tools when doing joint somatic variant calling with Mutect2. (The mutect2 could be specified by adding `--tools mutect2` to the nextflow command.)")
+	    }
+	
+	    // Fails when missing tools for variant_calling or annotate
+	    if ((step == 'variant_calling' || step == 'annotate') && !tools) {
+	        error("Please specify at least one tool when using `--step ${step}`.\nhttps://nf-co.re/sarek/parameters#tools")
+	    }
+	
+	    // Fails when missing sex information for CNV tools or varlociraptor
+	    if (tools && (tools.split(',').contains('ascat') || tools.split(',').contains('controlfreec') || tools.split(',').contains('varlociraptor'))) {
+	        input_sample.map { sample ->
+	            if (sample[0].sex == 'NA') {
+	                error("Please specify sex information for each sample in your samplesheet when using '--tools' with 'ascat' or 'controlfreec' or 'varlociraptor'.\nhttps://nf-co.re/sarek/usage#input-samplesheet-configurations")
                 }
             }
         }
