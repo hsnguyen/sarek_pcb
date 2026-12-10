@@ -561,7 +561,7 @@ workflow SAMPLESHEET_TO_CHANNEL {
 	    // Warns when missing files or params for mutect2 and parabricks_mutectcaller
 	    [mutect2: 'Mutect2', parabricks_mutectcaller: 'Parabricks MutectCaller'].each { tool, tool_name ->
 	        if (tools && tools.split(',').contains(tool)) {
-	            if (!pon) {
+	            if (!mutect2_pon) {
 	                log.warn("No Panel-of-normal was specified for ${tool_name}.\nIt is highly recommended to use one: https://gatk.broadinstitute.org/hc/en-us/articles/5358911630107-Mutect2\nFor more information on how to create one: https://gatk.broadinstitute.org/hc/en-us/articles/5358921041947-CreateSomaticPanelOfNormals-BETA-")
 	            }
 	            if (!germline_resource) {
@@ -570,7 +570,7 @@ workflow SAMPLESHEET_TO_CHANNEL {
 	            if (!germline_resource && !contamination_resource) {
 	                log.warn("If ${tool_name} is specified without a germline resource or a contamination resource, calls are filtered without contamination estimation.\nTo estimate contamination, provide `--contamination_resource` or `--germline_resource`: https://nf-co.re/sarek/usage#how-to-provide-a-contamination-resource-for-mutect2")
 	            }
-	            if (pon && pon.contains("/Homo_sapiens/GATK/GRCh38/Annotation/GATKBundle/1000g_pon.hg38.vcf.gz")) {
+	            if (mutect2_pon && mutect2_pon.contains("/Homo_sapiens/GATK/GRCh38/Annotation/GATKBundle/1000g_pon.hg38.vcf.gz")) {
 	                log.warn("The default Panel-of-Normals provided by GATK is used for ${tool_name}.\nIt is highly recommended to generate one from normal samples that are technically similar to the tumor ones.\nFor more information: https://gatk.broadinstitute.org/hc/en-us/articles/360035890631-Panel-of-Normals-PON-")
 	            }
 	        }
